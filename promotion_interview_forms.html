@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>昇格面談フォームセット</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  background: #f5f4f0;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 1.5rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+.subtitle { font-size: 12px; color: #666; margin: 0 0 1.5rem; }
+
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1.5px solid #ccc;
+  margin-bottom: 1.5rem;
+}
+.tab-btn {
+  padding: 7px 13px;
+  font-size: 12px;
+  font-family: inherit;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  background: #e8e7e3;
+  color: #555;
+  border-radius: 5px 5px 0 0;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: #fff;
+  color: #1a1a1a;
+  font-weight: 600;
+  border-color: #aaa;
+  position: relative;
+  bottom: -1.5px;
+  z-index: 1;
+}
+.tab-btn:hover:not(.active) { background: #f0efeb; }
+
+.form-section { display: none; }
+.form-section.active { display: block; }
+
+.page-header { margin-bottom: 1rem; }
+.page-header h2 { font-size: 16px; font-weight: 600; margin: 0 0 3px; }
+.page-header p { font-size: 11px; color: #777; margin: 0; }
+
+.note-box {
+  background: #faf9f5;
+  border: 1px solid #ddd;
+  border-left: 3px solid #888;
+  border-radius: 4px;
+  padding: 9px 13px;
+  font-size: 12px;
+  color: #555;
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+.note-box.purple { border-left-color: #7f77dd; }
+.note-box.teal { border-left-color: #1d9e75; }
+.note-box.amber { border-left-color: #ef9f27; }
+
+.form-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: #fff;
+}
+.form-card-header {
+  padding: 9px 15px;
+  background: #f5f4f0;
+  border-bottom: 1px solid #e0dfdb;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.numbering {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #bbb;
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.form-card-header h3 { font-size: 13px; font-weight: 600; margin: 0; flex: 1; }
+.badge {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 9px; border-radius: 20px;
+}
+.badge-g23 { background: #EEEDFE; color: #3C3489; }
+.badge-g34 { background: #E1F5EE; color: #085041; }
+.badge-exec { background: #FAEEDA; color: #633806; }
+
+.form-card-body { padding: 15px; }
+
+.field-group { margin-bottom: 14px; }
+.field-group:last-child { margin-bottom: 0; }
+
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.req { color: #c0392b; font-size: 10px; }
+.hint { font-weight: 400; color: #999; font-size: 10px; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+input[type="text"], input[type="number"], textarea {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #fafaf8;
+  color: #1a1a1a;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.12s;
+}
+input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+  border-color: #7f77dd;
+  outline: none;
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 65px; line-height: 1.6; }
+textarea.tall { min-height: 90px; }
+
+.score-grid { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.score-row {
+  display: grid;
+  grid-template-columns: 2fr 80px 2fr;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  background: #faf9f5;
+  border: 1px solid #e0dfdb;
+  border-radius: 5px;
+}
+.score-label { font-size: 13px; }
+input.score-input {
+  text-align: center;
+  padding: 5px;
+  font-weight: 600;
+}
+.score-note { font-size: 11px; color: #888; }
+
+.verdict-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.verdict-btn {
+  padding: 9px;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid;
+}
+.verdict-approve { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+.verdict-hold { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+.verdict-decline { background: #FCEBEB; color: #501313; border-color: #F09595; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .tab-bar { display: none; }
+  .form-section { display: block !important; page-break-after: always; }
+}
+</style>
+</head>
+<body>
+
+<h1>昇格面談フォームセット</h1>
+<p class="subtitle">上長用（推薦書）・対象者用（昇格申請書）・役員用（評価シート）　各グレード別</p>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('r-g23',this)">上長用 G2→G3</button>
+  <button class="tab-btn" onclick="switchTab('r-g34',this)">上長用 G3→G4</button>
+  <button class="tab-btn" onclick="switchTab('c-g23',this)">対象者用 G2→G3</button>
+  <button class="tab-btn" onclick="switchTab('c-g34',this)">対象者用 G3→G4</button>
+  <button class="tab-btn" onclick="switchTab('e-g23',this)">役員評価 G2→G3</button>
+  <button class="tab-btn" onclick="switchTab('e-g34',this)">役員評価 G3→G4</button>
+</div>
+
+<!-- ===== 上長用 G2→G3 ===== -->
+<div id="tab-r-g23" class="form-section active">
+  <div class="page-header">
+    <h2>推薦書　上長記載用</h2>
+    <p>提出期限：面談日の1週間前まで　／　対象グレード：G2 → G3（副院長候補）</p>
+  </div>
+  <div class="note-box purple">
+    本書は面談前に役員全員へ共有されます。当日の口頭推薦は「覚悟の一文」欄（50字以内）をそのままお読みください。書類の読み合わせは不要です。
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">1</span>
+      <h3>基本情報</h3>
+      <span class="badge badge-g23">G2→G3</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">対象者氏名 <span class="req">必須</span></div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">推薦人氏名 <span class="req">必須</span></div>
+          <input type="text">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">所属院</div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">提出日</div>
+          <input type="text">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">2</span>
+      <h3>昇格推薦の根拠</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 副院長として発揮できると判断した具体的な実績・行動 <span class="req">必須</span> <span class="hint">3点以内・各100字目安</span></div>
+        <textarea class="tall" placeholder="例：〇〇の症例対応において、スタッフへの指示・フォローが的確で、チームとして高い成果を上げた"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② スタッフマネジメント・後進育成の観点からの評価</div>
+        <textarea placeholder="後輩指導や院内ルール整備への関与実績など"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">③ 昇格後に伸びしろとなる課題・懸念点 <span class="req">必須</span></div>
+        <textarea placeholder="正直に記載してください。課題の記載は推薦の妨げになりません"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">3</span>
+      <h3>当日の推薦コメント（口頭読み上げ用）</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">推薦の言葉 <span class="req">必須</span> <span class="hint">50字以内・当日これをそのまま読み上げてください</span></div>
+        <textarea placeholder="例：〇〇先生は患者様への誠実さとスタッフを束ねる力を兼ね備えており、副院長として組織に必ず貢献してくれると確信し推薦します"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 上長用 G3→G4 ===== -->
+<div id="tab-r-g34" class="form-section">
+  <div class="page-header">
+    <h2>推薦書　上長記載用</h2>
+    <p>提出期限：面談日の1週間前まで　／　対象グレード：G3 → G4（院長候補）</p>
+  </div>
+  <div class="note-box teal">
+    G4は経営管理責任を担うポジションです。医療者としての力だけでなく、院運営・数値管理の視点も含めて評価をお願いします。
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">1</span>
+      <h3>基本情報</h3>
+      <span class="badge badge-g34">G3→G4</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">対象者氏名 <span class="req">必須</span></div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">推薦人氏名 <span class="req">必須</span></div>
+          <input type="text">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">推薦人の役職</div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">提出日</div>
+          <input type="text">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">2</span>
+      <h3>昇格推薦の根拠</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 院長職にふさわしいと判断した実績・行動 <span class="req">必須</span></div>
+        <textarea class="tall" placeholder="経営・収益・院内マネジメントに関わる具体的な行動実績"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② 組織全体・他院との連携における貢献</div>
+        <textarea placeholder="グループ全体視点での行動・発言など"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">③ 院長として持続的に運営するうえでの懸念点 <span class="req">必須</span></div>
+        <textarea placeholder="率直にご記載ください"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">④ 承継・引き継ぎ計画への見解 <span class="hint">副院長職の引き継ぎが必要な場合</span></div>
+        <textarea placeholder="後任候補の有無・育成状況など"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">3</span>
+      <h3>当日の推薦コメント（口頭読み上げ用）</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">推薦の言葉 <span class="req">必須</span> <span class="hint">50字以内</span></div>
+        <textarea placeholder="端的かつ力強い一言を準備してください"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 対象者用 G2→G3 ===== -->
+<div id="tab-c-g23" class="form-section">
+  <div class="page-header">
+    <h2>昇格申請書　対象者記載用</h2>
+    <p>提出期限：面談日の1週間前まで　／　対象グレード：G2 → G3（副院長候補）</p>
+  </div>
+  <div class="note-box purple">
+    役員は面談前にこの書類を読んでいます。当日は書類の読み上げではなく、<strong>ビジョンと覚悟を自分の言葉で話してください</strong>（目安5〜7分）。
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">1</span>
+      <h3>基本情報</h3>
+      <span class="badge badge-g23">G2→G3</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-row-3">
+        <div class="field-group">
+          <div class="field-label">氏名 <span class="req">必須</span></div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">現所属院</div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">提出日</div>
+          <input type="text">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">2</span>
+      <h3>これまでの実績</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 最も誇れる仕事上の成果 <span class="req">必須</span> <span class="hint">3点以内・数字や具体エピソードで</span></div>
+        <textarea class="tall" placeholder="例：〇〇院での夜間対応体制の整備を主導し、スタッフの残業時間を月平均〇時間削減した"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② チーム・後輩への関与実績</div>
+        <textarea placeholder="指導・育成・院内ルール整備への関与など"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">3</span>
+      <h3>副院長としてのビジョン</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 副院長として最初に取り組みたいこと <span class="req">必須</span></div>
+        <textarea class="tall" placeholder="具体的なアクション・期間イメージを含めて記載してください"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② 院長・グループ全体への貢献イメージ</div>
+        <textarea placeholder="院長のどのような部分を補完・支援したいか"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">4</span>
+      <h3>自己課題と覚悟</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 自分が認識している弱み・克服すべき課題 <span class="req">必須</span></div>
+        <textarea placeholder="正直に記載するほど、面談での対話が深まります"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② 当日冒頭で述べる「覚悟の一文」 <span class="req">必須</span> <span class="hint">30字以内・面談の最初にこれを述べてください</span></div>
+        <textarea placeholder="例：副院長として、院長とスタッフの橋渡し役を全力で担います"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 対象者用 G3→G4 ===== -->
+<div id="tab-c-g34" class="form-section">
+  <div class="page-header">
+    <h2>昇格申請書　対象者記載用</h2>
+    <p>提出期限：面談日の1週間前まで　／　対象グレード：G3 → G4（院長候補）</p>
+  </div>
+  <div class="note-box teal">
+    G4は院の経営責任を担うポジションです。医療品質だけでなく、数値・人材・組織マネジメントへの覚悟も含めて記載してください。
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">1</span>
+      <h3>基本情報</h3>
+      <span class="badge badge-g34">G3→G4</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-row-3">
+        <div class="field-group">
+          <div class="field-label">氏名 <span class="req">必須</span></div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">現所属院・役職</div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">提出日</div>
+          <input type="text">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">2</span>
+      <h3>これまでの実績</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 副院長として発揮した最大の成果 <span class="req">必須</span></div>
+        <textarea class="tall" placeholder="数値・事実・チームへの影響を含めて記載"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② 院運営・経営数値への関与実績</div>
+        <textarea placeholder="予算管理・設備投資・採用等への関与があれば具体的に"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">③ 後進の育成・組織づくりへの貢献</div>
+        <textarea placeholder="育成したスタッフの現状なども含めて"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">3</span>
+      <h3>院長としてのビジョン</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 就任後3年間で実現したいこと <span class="req">必須</span></div>
+        <textarea class="tall" placeholder="診療・人材・院風・数値目標など、具体的な構想を記載"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② グループ全体への貢献・他院との連携ビジョン</div>
+        <textarea placeholder="グループとしてどう機能したいか"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">4</span>
+      <h3>自己課題と覚悟</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">① 院長として最大のリスクと感じていること・対策</div>
+        <textarea placeholder="自分の弱みと、それをどうカバーするかを率直に記載"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">② 副院長・スタッフへの承継計画</div>
+        <textarea placeholder="院長就任後の体制整備イメージ"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">③ 当日冒頭で述べる「覚悟の一文」 <span class="req">必須</span> <span class="hint">30字以内</span></div>
+        <textarea placeholder="例：この院を5年で地域No.1にする覚悟と、その責任を全うします"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 役員評価シート G2→G3 ===== -->
+<div id="tab-e-g23" class="form-section">
+  <div class="page-header">
+    <h2>役員評価シート</h2>
+    <p>面談当日・役員記載用　／　対象グレード：G2 → G3（副院長）</p>
+  </div>
+  <div class="note-box amber">
+    評価は5段階（5＝非常に優れる、4＝優れる、3＝標準、2＝やや不足、1＝不足）。面談後に事務局（管理部）へ提出してください。
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">1</span>
+      <h3>評価者・対象者</h3>
+      <span class="badge badge-exec">役員用</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">対象者氏名</div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">評価者氏名・役職</div>
+          <input type="text">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">2</span>
+      <h3>項目別評価　（1〜5点）</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="score-grid">
+        <div class="score-row">
+          <span class="score-label">① 実績・成果の具体性</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">数字・事例の説得力</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">② チーム・スタッフへの影響力</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">育成・マネジメント視点</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">③ 副院長としてのビジョン</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">具体性・実現可能性</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">④ 自己課題の認識と誠実さ</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">弱みの言語化・改善意識</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">⑤ コミュニケーション・態度</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">発言の力・場の雰囲気</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">3</span>
+      <h3>総合所見・判断</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">面談を通じた印象・特記事項</div>
+        <textarea class="tall" placeholder="推薦書・申請書と当日の発言の一致度、質問への応答の質など"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">判断（該当するものに◯）</div>
+        <div class="verdict-row">
+          <div class="verdict-btn verdict-approve">昇格承認</div>
+          <div class="verdict-btn verdict-hold">保留・条件付き</div>
+          <div class="verdict-btn verdict-decline">見送り</div>
+        </div>
+        <div class="field-label">選択した判断と理由</div>
+        <textarea placeholder="どの判断を選択したか、理由を簡潔に記載"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 役員評価シート G3→G4 ===== -->
+<div id="tab-e-g34" class="form-section">
+  <div class="page-header">
+    <h2>役員評価シート</h2>
+    <p>面談当日・役員記載用　／　対象グレード：G3 → G4（院長）</p>
+  </div>
+  <div class="note-box amber">
+    G4昇格は院の経営責任を伴う重大な判断です。医療者としての評価に加え、経営・組織管理の視点でも評価してください。
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">1</span>
+      <h3>評価者・対象者</h3>
+      <span class="badge badge-exec">役員用</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">対象者氏名</div>
+          <input type="text">
+        </div>
+        <div class="field-group">
+          <div class="field-label">評価者氏名・役職</div>
+          <input type="text">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">2</span>
+      <h3>項目別評価　（1〜5点）</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="score-grid">
+        <div class="score-row">
+          <span class="score-label">① 副院長としての実績</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">数値・組織への具体的貢献</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">② 院長としてのビジョン</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">3年後の構想・実現可能性</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">③ 経営・数値管理への理解</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">P/L意識・収益への視座</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">④ 組織づくり・後進育成</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">承継計画・チーム強化</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">⑤ リスク認識と対応力</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">課題把握と対策の明確さ</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">⑥ グループ全体への貢献意識</span>
+          <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
+          <span class="score-note">自院を超えた視座</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="numbering">3</span>
+      <h3>総合所見・判断</h3>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <div class="field-label">面談を通じた印象・特記事項</div>
+        <textarea class="tall" placeholder="院長として機能するイメージが持てたか、懸念が解消されたかなど"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">昇格にあたっての条件・フォロー体制への意見</div>
+        <textarea placeholder="例：〇〇の研修受講を条件とする、半期後に振り返り面談を設けるなど"></textarea>
+      </div>
+      <div class="field-group">
+        <div class="field-label">判断（該当するものに◯）</div>
+        <div class="verdict-row">
+          <div class="verdict-btn verdict-approve">昇格承認</div>
+          <div class="verdict-btn verdict-hold">保留・条件付き</div>
+          <div class="verdict-btn verdict-decline">見送り</div>
+        </div>
+        <div class="field-label">選択した判断と理由</div>
+        <textarea placeholder="どの判断を選択したか、理由を簡潔に記載"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

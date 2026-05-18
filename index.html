@@ -180,10 +180,46 @@ input.score-input {
 .verdict-hold { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
 .verdict-decline { background: #FCEBEB; color: #501313; border-color: #F09595; }
 
+.print-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 600;
+  background: #1a1a1a;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.print-btn:hover { background: #333; }
+.print-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.print-hint {
+  font-size: 11px;
+  color: #999;
+}
+
 @media print {
-  body { background: #fff; padding: 0; }
-  .tab-bar { display: none; }
-  .form-section { display: block !important; page-break-after: always; }
+  body { background: #fff; padding: 1cm; }
+  .tab-bar { display: none !important; }
+  .print-bar { display: none !important; }
+  .form-section { display: none !important; }
+  .form-section.print-target { display: block !important; }
+  .form-card { break-inside: avoid; }
+  input[type="text"], input[type="number"], textarea {
+    background: #fff !important;
+    border: 1px solid #aaa !important;
+  }
 }
 </style>
 </head>
@@ -206,6 +242,13 @@ input.score-input {
   <div class="page-header">
     <h2>推薦書　上長記載用</h2>
     <p>提出期限：面談日の1週間前まで　／　対象グレード：G2 → G3（副院長候補）</p>
+  </div>
+  <div class="print-bar">
+    <span class="print-hint">このフォームを印刷</span>
+    <button class="print-btn" onclick="printSection('tab-r-g23')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷する
+    </button>
   </div>
   <div class="note-box purple">
     本書は面談前に役員全員へ共有されます。当日の口頭推薦は「覚悟の一文」欄（50字以内）をそのままお読みください。書類の読み合わせは不要です。
@@ -281,6 +324,13 @@ input.score-input {
   <div class="page-header">
     <h2>推薦書　上長記載用</h2>
     <p>提出期限：面談日の1週間前まで　／　対象グレード：G3 → G4（院長候補）</p>
+  </div>
+  <div class="print-bar">
+    <span class="print-hint">このフォームを印刷</span>
+    <button class="print-btn" onclick="printSection('tab-r-g34')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷する
+    </button>
   </div>
   <div class="note-box teal">
     G4は経営管理責任を担うポジションです。医療者としての力だけでなく、院運営・数値管理の視点も含めて評価をお願いします。
@@ -360,6 +410,13 @@ input.score-input {
   <div class="page-header">
     <h2>昇格申請書　対象者記載用</h2>
     <p>提出期限：面談日の1週間前まで　／　対象グレード：G2 → G3（副院長候補）</p>
+  </div>
+  <div class="print-bar">
+    <span class="print-hint">このフォームを印刷</span>
+    <button class="print-btn" onclick="printSection('tab-c-g23')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷する
+    </button>
   </div>
   <div class="note-box purple">
     役員は面談前にこの書類を読んでいます。当日は書類の読み上げではなく、<strong>ビジョンと覚悟を自分の言葉で話してください</strong>（目安5〜7分）。
@@ -446,6 +503,13 @@ input.score-input {
   <div class="page-header">
     <h2>昇格申請書　対象者記載用</h2>
     <p>提出期限：面談日の1週間前まで　／　対象グレード：G3 → G4（院長候補）</p>
+  </div>
+  <div class="print-bar">
+    <span class="print-hint">このフォームを印刷</span>
+    <button class="print-btn" onclick="printSection('tab-c-g34')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷する
+    </button>
   </div>
   <div class="note-box teal">
     G4は院の経営責任を担うポジションです。医療品質だけでなく、数値・人材・組織マネジメントへの覚悟も含めて記載してください。
@@ -541,6 +605,13 @@ input.score-input {
     <h2>役員評価シート</h2>
     <p>面談当日・役員記載用　／　対象グレード：G2 → G3（副院長）</p>
   </div>
+  <div class="print-bar">
+    <span class="print-hint">このフォームを印刷</span>
+    <button class="print-btn" onclick="printSection('tab-e-g23')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷する
+    </button>
+  </div>
   <div class="note-box amber">
     評価は5段階（5＝非常に優れる、4＝優れる、3＝標準、2＝やや不足、1＝不足）。面談後に事務局（管理部）へ提出してください。
   </div>
@@ -583,7 +654,7 @@ input.score-input {
           <span class="score-note">育成・マネジメント視点</span>
         </div>
         <div class="score-row">
-          <span class="score-label">③ 副院長としてのビジョン</span>
+          <span class="score-label">③ 副院長、獣医師主任としてのビジョン</span>
           <input type="number" class="score-input" min="1" max="5" placeholder="1-5">
           <span class="score-note">具体性・実現可能性</span>
         </div>
@@ -630,6 +701,13 @@ input.score-input {
   <div class="page-header">
     <h2>役員評価シート</h2>
     <p>面談当日・役員記載用　／　対象グレード：G3 → G4（院長）</p>
+  </div>
+  <div class="print-bar">
+    <span class="print-hint">このフォームを印刷</span>
+    <button class="print-btn" onclick="printSection('tab-e-g34')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      印刷する
+    </button>
   </div>
   <div class="note-box amber">
     G4昇格は院の経営責任を伴う重大な判断です。医療者としての評価に加え、経営・組織管理の視点でも評価してください。
@@ -730,6 +808,15 @@ function switchTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+}
+
+function printSection(id) {
+  document.querySelectorAll('.form-section').forEach(s => s.classList.remove('print-target'));
+  document.getElementById(id).classList.add('print-target');
+  window.print();
+  setTimeout(() => {
+    document.getElementById(id).classList.remove('print-target');
+  }, 1000);
 }
 </script>
 </body>

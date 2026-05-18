@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>昇格面談フォーム 上長用</title>
+<style>
+body {
+  font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  background: #f5f4f0;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 1.5rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.loading,
+.error {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  color: #555;
+}
+</style>
+</head>
+<body>
+<h1>昇格面談フォーム 上長用</h1>
+<p class="subtitle">推薦書 G2→G3・G3→G4</p>
+
+<div class="tab-bar" id="tabBar" hidden></div>
+<div id="forms"><div class="loading">フォームを読み込んでいます...</div></div>
+
+<script>
+const pageConfig = {
+  tabs: [
+    { id: 'r-g23', label: '上長用 G2→G3' },
+    { id: 'r-g34', label: '上長用 G3→G4' }
+  ]
+};
+
+async function loadForms() {
+  const container = document.getElementById('forms');
+  const tabBar = document.getElementById('tabBar');
+
+  try {
+    const response = await fetch('index.html', { cache: 'no-store' });
+    if (!response.ok) throw new Error('index.html could not be loaded');
+
+    const html = await response.text();
+    const source = new DOMParser().parseFromString(html, 'text/html');
+    const sourceStyle = source.querySelector('style');
+
+    if (sourceStyle) {
+      const style = document.createElement('style');
+      style.textContent = sourceStyle.textContent;
+      document.head.appendChild(style);
+    }
+
+    tabBar.innerHTML = pageConfig.tabs.map((tab, index) =>
+      `<button class="tab-btn${index === 0 ? ' active' : ''}" onclick="switchTab('${tab.id}', this)">${tab.label}</button>`
+    ).join('');
+
+    container.innerHTML = '';
+    pageConfig.tabs.forEach((tab, index) => {
+      const section = source.getElementById(`tab-${tab.id}`);
+      if (!section) throw new Error(`Missing section: ${tab.id}`);
+
+      const clone = section.cloneNode(true);
+      clone.classList.remove('active', 'print-target');
+      if (index === 0) clone.classList.add('active');
+      container.appendChild(clone);
+    });
+
+    tabBar.hidden = false;
+  } catch (error) {
+    container.innerHTML = '<div class="error">フォームを読み込めませんでした。時間をおいて再読み込みしてください。</div>';
+  }
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(button => button.classList.remove('active'));
+  document.getElementById(`tab-${id}`).classList.add('active');
+  btn.classList.add('active');
+}
+
+function printSection(id) {
+  document.querySelectorAll('.form-section').forEach(section => section.classList.remove('print-target'));
+  document.getElementById(id).classList.add('print-target');
+  window.print();
+  setTimeout(() => {
+    document.getElementById(id).classList.remove('print-target');
+  }, 1000);
+}
+
+loadForms();
+</script>
+</body>
+</html>
